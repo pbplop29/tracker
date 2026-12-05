@@ -1,13 +1,16 @@
 "use client";
 
 import useSWR from "swr";
-import { CalendarCheck, Flame, Moon, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
+import { CalendarCheck, Flame, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
 import { jsonFetcher } from "@/lib/api";
 import { todayKey } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import type { OverviewDto, ProgressItem } from "@/lib/types";
 
 const num = (n: number) => String(Number(n.toFixed(1)));
+
+// Both pieces read the same request; SWR shares it, so it is fetched once.
+const useOverview = () => useSWR<OverviewDto>(`/api/analytics/overview?today=${todayKey()}`, jsonFetcher);
 
 function StatCard({ icon: Icon, title, empty, children }: { icon: LucideIcon; title: string; empty: string; children: React.ReactNode[] }) {
   return (
@@ -47,8 +50,31 @@ const progressRow = (p: ProgressItem, i: number) => (
   />
 );
 
-export function OverallTab() {
-  const { data } = useSWR<OverviewDto>(`/api/analytics/overview?today=${todayKey()}`, jsonFetcher);
+/** "x out of 30 days": average trained days per month. */
+export function DaysPerMonthTile() {
+  const { data } = useOverview();
+  const dpm = data?.daysPerMonth;
+  return (
+    <section className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-4">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand">
+        <CalendarCheck className="size-5" />
+      </div>
+      {dpm ? (
+        <p className="text-2xl font-bold leading-none tabular-nums">
+          {num(dpm.average)} <span className="text-base font-medium text-muted-foreground">out of {dpm.of} days</span>
+        </p>
+      ) : data ? (
+        <p className="text-sm text-muted-foreground">Your monthly average appears after two weeks of logging.</p>
+      ) : (
+        <p className="text-2xl font-bold leading-none">-</p>
+      )}
+    </section>
+  );
+}
+
+/** Most trained, most progress and least progress. */
+export function OverviewStats() {
+  const { data } = useOverview();
 
   if (!data) {
     return (
@@ -60,28 +86,10 @@ export function OverallTab() {
     );
   }
 
-  const dpm = data.daysPerMonth;
   return (
     <div className="space-y-3">
-      <section className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand">
-          <CalendarCheck className="size-5" />
-        </div>
-        {dpm ? (
-          <p className="text-2xl font-bold leading-none tabular-nums">
-            {num(dpm.average)} <span className="text-base font-medium text-muted-foreground">out of {dpm.of} days</span>
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground">Your monthly average appears after two weeks of logging.</p>
-        )}
-      </section>
-
       <StatCard icon={Flame} title="Most Trained" empty="Log some workouts to see this.">
         {data.mostTrained.map((s, i) => <Row key={s.name} rank={i + 1} name={s.name} value={`${s.sessions} days`} />)}
-      </StatCard>
-
-      <StatCard icon={Moon} title="Least Trained" empty="Needs exercises logged on at least 2 days.">
-        {data.leastTrained.map((s, i) => <Row key={s.name} rank={i + 1} name={s.name} value={`${s.sessions} days`} />)}
       </StatCard>
 
       <StatCard icon={TrendingUp} title="Most Progress" empty="Needs an exercise on 3+ days spanning 2+ weeks.">

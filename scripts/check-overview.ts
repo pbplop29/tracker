@@ -12,7 +12,7 @@ function log(name: string, ...entries: [string, number, number][]) {
 }
 const d = (n: number) => `2026-01-${String(n).padStart(2, "0")}`; // d(1) = Jan 1
 
-// A: 5 sessions, B: 4, C: 3, D: 2 (older), E: 2 (newer), F: 1 (once)
+// A: 5 sessions, B: 4, C: 3, D: 2, E: 2, F: 1 (once)
 for (const day of [1, 8, 15, 22, 29]) log("A", [d(day), 50, 10], [d(day), 50, 10]); // 2 sets/session still counts as 1 session
 for (const day of [1, 8, 15, 22]) log("B", [d(day), 50, 10]);
 for (const day of [2, 9, 16]) log("C", [d(day), 50, 10], [d(day), 50, 10]); // ties on 3 sessions with others: more total sets wins
@@ -32,9 +32,6 @@ const o = computeOverview(rows, d(31));
 // sessions
 assert.deepEqual(o.mostTrained.map((x) => `${x.name}:${x.sessions}`), ["A:5", "B:4", "C:3"].map((s) => s), "most trained, same-day sets = 1 session");
 const names = (list: { name: string }[]) => list.map((x) => x.name);
-assert.ok(!names(o.leastTrained).includes("F"), "once-only exercise is not 'least trained'");
-assert.ok(!names(o.leastTrained).some((n) => names(o.mostTrained).includes(n)), "no overlap with most trained");
-assert.deepEqual(names(o.leastTrained), ["D", "HEAVY", "E"], "2-session exercises: the one done longest ago first (D and HEAVY tie on date -> name)");
 
 // progress: rate of change of volume (weight x reps per day), % of average volume per week
 // GAIN volumes 600, 625, 700 on days 1, 8, 15 -> fitted slope 50/week on a mean of 641.7 = +7.8%/week

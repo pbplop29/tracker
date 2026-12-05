@@ -9,7 +9,6 @@ export interface SetRow {
 }
 
 const TOP = 3;
-const MIN_SESSIONS_LEAST = 2; // one-off tries and typos shouldn't rank as "least trained"
 const MIN_SESSIONS_PROGRESS = 3;
 const MIN_SPAN_DAYS = 14; // progress needs at least two weeks of history
 const MONTH_DAYS = 30;
@@ -78,15 +77,10 @@ export function computeOverview(rows: SetRow[], today: string): OverviewDto {
     stats.totalSets++;
   }
   const exercises = [...byExercise.values()];
-  const lastDone = (s: ExerciseStats) => [...s.sessions.keys()].sort().at(-1)!;
 
-  // Most / least trained, by number of days the exercise was logged.
+  // Most trained, by number of days the exercise was logged.
   const mostTrained = [...exercises]
     .sort((a, b) => b.sessions.size - a.sessions.size || b.totalSets - a.totalSets || a.name.localeCompare(b.name))
-    .slice(0, TOP);
-  const leastTrained = exercises
-    .filter((s) => s.sessions.size >= MIN_SESSIONS_LEAST && !mostTrained.includes(s))
-    .sort((a, b) => a.sessions.size - b.sessions.size || lastDone(a).localeCompare(lastDone(b)) || a.name.localeCompare(b.name))
     .slice(0, TOP);
 
   // Most / least progress, by rate of change of volume.
@@ -112,7 +106,6 @@ export function computeOverview(rows: SetRow[], today: string): OverviewDto {
   return {
     daysPerMonth,
     mostTrained: mostTrained.map((s) => ({ name: s.name, sessions: s.sessions.size })),
-    leastTrained: leastTrained.map((s) => ({ name: s.name, sessions: s.sessions.size })),
     mostProgress,
     leastProgress,
   };

@@ -6,7 +6,7 @@ import useSWR from "swr";
 import { ChevronLeft } from "lucide-react";
 import { SubPageHeader } from "@/components/layout/sub-page-header";
 import { ExerciseSearchList } from "@/components/analytics/exercise-search-list";
-import { OverallTab } from "@/components/analytics/overall-tab";
+import { BodyTab } from "@/components/analytics/body-tab";
 import { SegmentedTabs } from "@/components/analytics/segmented-tabs";
 import { MetricTabs, type Metric } from "@/components/analytics/metric-tabs";
 import { jsonFetcher } from "@/lib/api";
@@ -20,10 +20,10 @@ const AnalyticsChart = dynamic(
   }
 );
 
-type Tab = "overall" | "exercises";
+type Tab = "exercises" | "body";
 
 export default function AnalyticsPage() {
-  const [tab, setTab] = useState<Tab>("overall"); // always opens on Overall
+  const [tab, setTab] = useState<Tab>("exercises");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ExerciseSummaryDto | null>(null);
   const [metric, setMetric] = useState<Metric>("weight");
@@ -53,8 +53,8 @@ export default function AnalyticsPage() {
           <div className="mb-4">
             <SegmentedTabs
               tabs={[
-                { value: "overall", label: "Overall" },
                 { value: "exercises", label: "Exercises" },
+                { value: "body", label: "Body" },
               ]}
               value={tab}
               onChange={setTab}
@@ -62,7 +62,7 @@ export default function AnalyticsPage() {
           </div>
         )}
 
-        {!selected && tab === "overall" && <OverallTab />}
+        {!selected && tab === "body" && <BodyTab />}
 
         {!selected && tab === "exercises" && (
           <ExerciseSearchList

@@ -53,7 +53,8 @@ Paper notebooks don't chart anything, and most fitness apps are bloated, paywall
 - **Day-by-day log** with arrows and a calendar picker. Each exercise is a card: tap to edit its sets, **swipe left to delete**, with an explicit second-tap confirmation so a stray swipe can't destroy data.
 
 ### Progress, at a glance
-- **Overall stats** (the Progress tab opens here): your most and least trained exercises, most and least progress (the weekly rate of change of training volume, or reps for bodyweight moves), and your average trained days per month. All computed live from your history.
+- **Consistency page**: the 26-week heatmap, your average trained days per month, your most trained exercises, and most and least progress (the weekly rate of change of training volume, or reps for bodyweight moves). All computed live from your history.
+- **Body map** (Progress > Body): a front and back body figure. Assign your logged exercises to chest, shoulders, biceps, triceps, back, abs or legs, and each part turns green when you've trained it this week (Monday to Sunday) and stays grey when you haven't.
 - **Per-set progress charts** for any exercise: Weight, Reps, Volume, and **Total** (all sets summed per day), one coloured line per set. Charts are lazy-loaded so they never slow first paint.
 - **Consistency heatmap**: a GitHub-style grid of the last 26 weeks; tap any day to jump to that workout.
 - **Body-weight tracker**: log on a wheel, backfill any date, see the change since your last entry and since you started. **Loss is green, gain is red**, on the numbers, the history and each segment of the chart line.
@@ -107,6 +108,7 @@ erDiagram
     users ||--o{ workout_days : owns
     users ||--o{ exercises : owns
     users ||--o{ body_weights : logs
+    exercises ||--o{ exercise_body_parts : "trains"
     users ||--o{ recovery_codes : has
     workout_days ||--o{ workout_exercises : contains
     exercises ||--o{ workout_exercises : "performed as"
@@ -166,7 +168,8 @@ To use it on your phone during development, connect to the same Wi-Fi and open `
 | `npm run lint` | ESLint |
 | `npm run check:totp` | Runs the RFC 6238 test vectors against the TOTP implementation |
 | `npm run check:search` | Checks the autofill matching (words and initials) |
-| `npm run check:overview` | Checks the Progress > Overall calculations |
+| `npm run check:overview` | Checks the most-trained and progress calculations |
+| `npm run check:bodyparts` | Checks the body-map week logic (Monday-Sunday, shared exercises) |
 | `npm run db:generate` | Generate a migration after editing `db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to the database at `DATABASE_URL` |
 | `npm run db:studio` | Drizzle Studio (visual DB browser) |
@@ -273,7 +276,8 @@ app/
     workout-exercises/ (+[id])        POST create · PATCH edit sets · DELETE
     exercises/ (+previous)            GET  autocomplete · last session's sets
     contributions/                    GET  trained dates (heatmap)
-    analytics/{exercises,data,overview}/   GET  exercise list · time series · Overall stats
+    analytics/{exercises,data,overview}/   GET  exercise list · time series · most-trained and progress stats
+    body-parts/                       GET  parts + this week's hits · PUT assign exercises
     body-weight/                      GET · POST (upsert per day) · DELETE
     auth/{login,logout,me,join,invite}/
 components/
@@ -289,7 +293,8 @@ lib/
   auth/           totp · crypto (AES-GCM, HMAC sessions) · session · invite
   store/          Zustand store    api.ts   typed fetch wrappers
   exercise-search.ts   autofill matching: words + initials
-  overview.ts          Progress > Overall statistics (pure, unit-checked)
+  overview.ts          most-trained and progress statistics (pure, unit-checked)
+  body-parts.ts        body parts, Monday-Sunday week logic (pure, unit-checked)
   validation.ts   Zod schemas shared by client and API
 public/sw.js      hand-written service worker
 .github/workflows/deploy.yml

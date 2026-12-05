@@ -135,6 +135,7 @@ export function AddExerciseSheet() {
       await mutate("/api/exercises");
       await mutate((key) => typeof key === "string" && key.startsWith("/api/exercises/previous")); // "last session" just changed
       await mutate((key) => typeof key === "string" && key.startsWith("/api/analytics/overview"));
+      await mutate((key) => typeof key === "string" && key.startsWith("/api/body-parts")); // this week's hits just changed
       await mutate((key) => typeof key === "string" && key.startsWith("/api/contributions"));
       closeAddSheet();
     } catch (err) {

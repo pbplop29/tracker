@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BODY_PARTS } from "./body-parts";
 
 export const dateStringSchema = z
   .string()
@@ -23,6 +24,11 @@ export const updateWorkoutExerciseSchema = z.object({
 export const bodyWeightSchema = z.object({
   date: dateStringSchema,
   weight: z.number().min(20).max(400),
+});
+
+export const bodyPartAssignSchema = z.object({
+  part: z.enum(BODY_PARTS),
+  exerciseIds: z.array(z.string().min(1).max(100)).max(500),
 });
 
 const emailSchema = z.string().trim().toLowerCase().email().max(200);

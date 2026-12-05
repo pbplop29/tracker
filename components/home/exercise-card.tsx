@@ -49,6 +49,7 @@ export function ExerciseCard({ exercise }: { exercise: WorkoutExerciseDto }) {
       await mutate(`/api/workout?date=${selectedDate}`);
       await mutate("/api/exercises");
       await mutate((key) => typeof key === "string" && key.startsWith("/api/analytics/overview"));
+      await mutate((key) => typeof key === "string" && key.startsWith("/api/body-parts"));
       await mutate((key) => typeof key === "string" && key.startsWith("/api/contributions"));
       toast.success(`${exercise.name} removed`);
     } catch {

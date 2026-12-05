@@ -3,6 +3,7 @@
 import useSWR from "swr";
 import { Flame } from "lucide-react";
 import { SubPageHeader } from "@/components/layout/sub-page-header";
+import { DaysPerMonthTile, OverviewStats } from "@/components/progress/overview-stats";
 import { ContributionGrid, getGridRange } from "@/components/progress/contribution-grid";
 import { jsonFetcher } from "@/lib/api";
 
@@ -15,7 +16,7 @@ export default function ProgressPage() {
     <div>
       <SubPageHeader title="Consistency" />
       <div className="px-4 py-5">
-        <div className="mb-5 flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-4">
+        <div className="mb-3 flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-4">
           <div className="flex size-11 items-center justify-center rounded-full bg-brand/15 text-brand">
             <Flame className="size-5" />
           </div>
@@ -25,11 +26,17 @@ export default function ProgressPage() {
           </div>
         </div>
 
+        <div className="mb-5">
+          <DaysPerMonthTile />
+        </div>
+
         <ContributionGrid loggedDates={loggedDates} />
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        <p className="mb-5 mt-6 text-center text-sm text-muted-foreground">
           Tap any day to jump to that workout.
         </p>
+
+        <OverviewStats />
       </div>
     </div>
   );

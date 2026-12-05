@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { sqliteTable, text, integer, real, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, index, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable(
   "users",
@@ -112,6 +112,19 @@ export const bodyWeights = sqliteTable(
       .default(sql`(current_timestamp)`),
   },
   (table) => [uniqueIndex("body_weights_user_date_idx").on(table.userId, table.date)]
+);
+
+// Which body parts an exercise trains (many-to-many; a bench press can sit under chest and triceps).
+// A separate link table: an exercise with no rows here is simply "unassigned", so existing data is untouched.
+export const exerciseBodyParts = sqliteTable(
+  "exercise_body_parts",
+  {
+    exerciseId: text("exercise_id")
+      .notNull()
+      .references(() => exercises.id, { onDelete: "cascade" }),
+    bodyPart: text("body_part").notNull(), // one of BODY_PARTS in lib/body-parts.ts
+  },
+  (table) => [primaryKey({ columns: [table.exerciseId, table.bodyPart] })]
 );
 
 export type User = typeof users.$inferSelect;

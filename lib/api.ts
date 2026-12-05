@@ -6,6 +6,7 @@ import type {
   WorkoutExerciseDto,
   BodyWeightDto,
 } from "@/lib/types";
+import type { BodyPart } from "@/lib/body-parts";
 import type { SetInput } from "@/lib/validation";
 import { hardNavigate } from "@/lib/auth/client";
 
@@ -76,4 +77,8 @@ export function saveBodyWeight(input: { date: string; weight: number }) {
 
 export function deleteBodyWeight(date: string) {
   return request<{ ok: true }>(`/api/body-weight?date=${date}`, { method: "DELETE" });
+}
+
+export function saveBodyPart(input: { part: BodyPart; exerciseIds: string[] }) {
+  return request<{ ok: true }>("/api/body-parts", { method: "PUT", body: JSON.stringify(input) });
 }

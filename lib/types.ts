@@ -1,3 +1,5 @@
+import type { BodyPart } from "./body-parts";
+
 export interface SetDto {
   id: string;
   setNumber: number;
@@ -37,6 +39,13 @@ export interface BodyWeightDto {
   weight: number;
 }
 
+export interface BodyPartDto {
+  part: BodyPart;
+  /** True when an exercise assigned to this part was logged this week (Monday to Sunday). */
+  hit: boolean;
+  exercises: ExerciseSummaryDto[];
+}
+
 export interface ProgressItem {
   name: string;
   /** Rate of change of session volume, as % of the average volume per week (negative = declining). */
@@ -49,7 +58,6 @@ export interface ProgressItem {
 export interface OverviewDto {
   daysPerMonth: { average: number; of: number } | null;
   mostTrained: { name: string; sessions: number }[];
-  leastTrained: { name: string; sessions: number }[];
   mostProgress: ProgressItem[];
   leastProgress: ProgressItem[];
 }
